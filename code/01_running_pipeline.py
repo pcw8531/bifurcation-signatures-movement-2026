@@ -1,15 +1,17 @@
 """
 01_running_pipeline.py
 
-Reproduces Section 3.1.1 of the manuscript and Section S2 of the SI.
+Reproduces the running analysis in the Results of the manuscript (Locomotion,
+Running) and Section B of S1 Text.
 
 Population-scale running variance-amplification analysis on the Fukuchi
-running dataset (Fukuchi et al. 2017, PeerJ, figshare 10.6084/m9.figshare.4543435.v4).
+running dataset (Fukuchi et al. 2017, PeerJ, reference [42] of the manuscript,
+figshare 10.6084/m9.figshare.4543435.v4).
 
 The state variable is the antisymmetric pelvic-obliquity signal
     x(t) = L.ASIS_Y(t) - R.ASIS_Y(t)
-(Equation 5 of the main manuscript), with the cycle-bracketed variance of
-Equation 2. Consecutive variance ratios
+(Equation 5 of the main manuscript), with the variance of Equation 2 taken
+over all valid samples of each trial. Consecutive variance ratios
     R1 = var(3.5) / var(2.5)
     R2 = var(4.5) / var(3.5)
 (Equation 3) are tested at the population level against three reference scales

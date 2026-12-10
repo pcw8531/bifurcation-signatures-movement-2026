@@ -1,21 +1,23 @@
 """
 05_damped_simulation.py
 
-Reproduces Section 4.2 of the manuscript and Section S11 of the SI.
+Reproduces the calibrated damping values of the manuscript (Methods, Equations
+11, 15 and 16; Fig 5a) and Section K.2 of S1 Text.
 
 Damped logistic-map simulation linking the empirical consecutive-ratio
-observations to bifurcation-theoretic predictions through Equations 15 to 17.
+observations to the reference model through Equations 11, 15 and 16.
 
-    Equation 15: x_{n+1} = r * x_n * (1 - x_n) - gamma * x_n
-    Equation 16: R(gamma) ~ delta * exp(-kappa * gamma)
-    Equation 17: gamma_empirical = -(1/kappa) * ln(R_obs / delta)
+    Equation 11: x_{n+1} = r * x_n * (1 - x_n) - gamma * x_n
+    Equation 15: R(gamma) ~ delta * exp(-kappa * gamma), an assumed relation
+    Equation 16: gamma_empirical = -(1/kappa) * ln(R_obs / delta), a calibration
+                 of the damping coefficient under Equation 15
 
-Expected gamma mapping (kappa = 1):
-    Running R1 = 1.62 -> gamma = 1.057
-    Running R2 = 1.55 -> gamma = 1.101
+Expected calibrated gamma (kappa = 1):
+    Running R1 = 1.62 -> gamma = 1.059
+    Running R2 = 1.55 -> gamma = 1.103
     Walking R1 = 1.41 -> gamma = 1.197
     Walking R2 = 1.26 -> gamma = 1.310
-    phi reference     -> gamma = 1.058
+    phi reference     -> gamma = 1.060
     delta reference   -> gamma = 0.000 (unregulated Feigenbaum cascade)
 """
 import numpy as np
@@ -28,17 +30,17 @@ KAPPA = 1.0   # minimal-model convention
 
 
 def damped_logistic(x, r, gamma):
-    """Equation 15 of main manuscript."""
+    """Equation 11 of main manuscript."""
     return r * x * (1.0 - x) - gamma * x
 
 
 def R_of_gamma(gamma, delta=DELTA, kappa=KAPPA):
-    """Equation 16 of main manuscript."""
+    """Equation 15 of main manuscript."""
     return delta * np.exp(-kappa * gamma)
 
 
 def gamma_of_R(R_obs, delta=DELTA, kappa=KAPPA):
-    """Equation 17 of main manuscript."""
+    """Equation 16 of main manuscript."""
     return -(1.0 / kappa) * np.log(R_obs / delta)
 
 
@@ -52,7 +54,7 @@ if __name__ == "__main__":
         "delta reference": DELTA,
     }
 
-    print("=== gamma mapping under the damped logistic-map model ===")
+    print("=== calibrated gamma under Equation 16, kappa = 1 ===")
     print(f"{'label':<20}  {'R_obs':>7}  {'gamma':>7}")
     print("-" * 40)
     for label, R in EMPIRICAL.items():

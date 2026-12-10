@@ -1,13 +1,15 @@
 """
 02_walking_pipeline.py
 
-Reproduces Section 3.1.2 of the manuscript and Section S3 of the SI.
+Reproduces the walking analysis in the Results of the manuscript (Locomotion,
+Walking) and Section C of S1 Text.
 
 Population-scale walking variance-amplification analysis on the Riglet
-walking dataset (Riglet et al. 2024, Sci. Data, figshare 10.6084/m9.figshare.c.7056797.v1).
+walking dataset (Riglet et al. 2024, Sci. Data, reference [43] of the manuscript,
+figshare 10.6084/m9.figshare.c.7056797.v1).
 
 The state variable is the vertical pelvic-marker excursion (PELVISO_Z) per
-gait cycle, bracketed left-foot-strike to left-foot-strike. Consecutive
+gait cycle (Equation 6), bracketed left-foot-strike to left-foot-strike. Consecutive
 variance ratios (Equation 3) are tested at the population level under the
 Wilcoxon signed-rank test (Equation 4) against R = 1, phi, delta.
 

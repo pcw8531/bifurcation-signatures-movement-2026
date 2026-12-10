@@ -1,38 +1,44 @@
 """
 04_coordination_pipeline.py
 
-Reproduces Section 3.3 of the manuscript and Section S5 of the SI.
+Reproduces the elementary-coordination analysis in the Results of the
+manuscript and Section D of S1 Text.
 
 Elementary-coordination analysis on the bimanual-pendulum dataset (Park 2026 JRSI,
-reference [26] of the manuscript; Zenodo doi:10.5281/zenodo.19201270).
+reference [34] of the manuscript; Zenodo doi:10.5281/zenodo.19201270).
 
-Computes per-participant Shannon entropy H(phi) (Equation 9) across four
-circadian phases for Group 1 (Experiment I, n = 8) and 2 x 2 repeated-measures
-ANOVA (Equation 10) with simple-effects decomposition (Equation 11) under
-heat and cold perturbation for Group 2 (Experiments II and III, n = 8).
+The analysis uses the per-participant entropy values of [34] in standardised
+form (z-units) for Group 2 (n = 8), Experiment II with heat and Experiment III
+with cold, at the two circadian phases 05:00 and 17:00. It applies the 2 x 2
+repeated-measures design of Equation 7 and the simple effects of Equation 8.
+The baseline circadian pattern of Group 1 is cited from [34] in the manuscript
+and is not analysed here.
 
 Expected output, recomputed from the shipped per-participant tables
-(data/coordination_*.csv, one value per participant and cell):
-    Baseline circadian H means:
-        05:00 = 5.246, 12:00 = 5.010, 17:00 = 4.544, 00:00 = 5.200
+(data/coordination_heat.csv and data/coordination_cold.csv, one value per
+participant and cell, Tables C and D of S1 Text):
     Simple-effect magnitudes (z-units):
         heat 05:00 +0.154, cold 05:00 +0.203, heat 17:00 -0.645, cold 17:00 -0.668
-    Paired t on the per-participant cell values: baseline 05:00 vs 17:00
-        t(7) = 2.01, p = 0.084; heat 17:00 t(7) = -1.96, p = 0.091;
-        cold 17:00 t(7) = -2.09, p = 0.076
-Values reported in the manuscript are those of the source publication [26],
+        (heat at 17:00 is -0.6446 before rounding and is given as -0.644 in the manuscript)
+    Paired t on the per-participant cell values:
+        heat 17:00 t(7) = -1.96, p = 0.091; cold 17:00 t(7) = -2.09, p = 0.076
+Values reported in the manuscript are those of the source publication [34],
 computed there on the trial-level data (six trials per participant and
-cell, not shipped here):
-    Heat ANOVA:  F(1,7) circadian = 8.234, p = 0.024
-    Cold ANOVA:  F(1,7) circadian = 9.123, p = 0.019
+cell, not shipped here), with the p-values as given in the manuscript:
+    Heat ANOVA:  circadian F(1,7) = 8.234, p = 0.024; perturbation F(1,7) = 1.301,
+                 p = 0.291; interaction F(1,7) = 3.453, p = 0.106
+    Cold ANOVA:  circadian F(1,7) = 9.123, p = 0.019; perturbation F(1,7) = 1.211,
+                 p = 0.307; interaction F(1,7) = 4.264, p = 0.078
+    Simple effects at 05:00 (unstable phase):
+        Heat: t(7) = 2.31, p = 0.054, d = 0.82
+        Cold: t(7) = 1.89, p = 0.101, d = 0.67
     Simple effects at 17:00 (stable phase):
         Heat: t(7) = 3.12, p = 0.017, d = 1.10
         Cold: t(7) = 3.45, p = 0.011, d = 1.22
-The group means and simple-effect magnitudes reproduce exactly; the
+The group means and simple-effect magnitudes reproduce from the tables. The
 inferential statistics depend on the trial-level variance and are printed
 below as reported values.
 """
-import numpy as np
 import pandas as pd
 from pathlib import Path
 from scipy import stats
@@ -45,14 +51,14 @@ except ImportError:
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-
-def shannon_entropy_phi(phi, n_bins=20):
-    """Shannon entropy of relative-phase distribution (Equation 9).
-    Bins span [-pi, pi]."""
-    counts, _ = np.histogram(phi, bins=n_bins, range=(-np.pi, np.pi))
-    p = counts / counts.sum()
-    p = p[p > 0]
-    return float(-np.sum(p * np.log2(p)))
+# Statistics of the source publication [34], computed there on trial-level data.
+# F and p of each ANOVA term, and t, p and d of each simple effect, as given in the manuscript.
+REPORTED = {
+    "heat": {"F": {"circadian": (8.234, 0.024), "perturbation": (1.301, 0.291), "interaction": (3.453, 0.106)},
+             "t": {"0500": (2.31, 0.054, 0.82), "1700": (3.12, 0.017, 1.10)}},
+    "cold": {"F": {"circadian": (9.123, 0.019), "perturbation": (1.211, 0.307), "interaction": (4.264, 0.078)},
+             "t": {"0500": (1.89, 0.101, 0.67), "1700": (3.45, 0.011, 1.22)}},
+}
 
 
 def build_anova_long(df, perturb_label):
@@ -67,69 +73,38 @@ def build_anova_long(df, perturb_label):
     return pd.DataFrame(rows)
 
 
+def analyse(label, experiment):
+    df = pd.read_csv(DATA_DIR / f"coordination_{label}.csv")
+    n = len(df)
+    print(f"\n--- {experiment} ({label}, n = {n}) group means, z-units ---")
+    for col in ["normal_0500", "normal_1700", f"{label}_0500", f"{label}_1700"]:
+        print(f"  {col}: {df[col].mean():+.3f}")
+
+    print(f"\n{label.capitalize()} ANOVA (Equation 7), statistics of the source publication [34] on trial-level")
+    print("data, as given in the manuscript:")
+    for effect, (F, p_rep) in REPORTED[label]["F"].items():
+        print(f"  {effect:<12} F(1,7) = {F:.3f}, p = {p_rep:.3f}")
+
+    if HAS_STATSMODELS:
+        table = AnovaRM(build_anova_long(df, label), "Z", "subject", within=["phase", "cond"]).fit()
+        print(f"\n{label.capitalize()} ANOVA recomputed on the per-participant cell values:")
+        print(table.anova_table)
+
+    # Simple effects of the perturbation at each phase (Equation 8)
+    for phase, clock in (("0500", "05:00"), ("1700", "17:00")):
+        delta = df[f"{label}_{phase}"].mean() - df[f"normal_{phase}"].mean()
+        t, p = stats.ttest_rel(df[f"{label}_{phase}"], df[f"normal_{phase}"])
+        t_rep, p_rep, d_rep = REPORTED[label]["t"][phase]
+        print(f"\n{label.capitalize()} simple effect at {clock}: delta = {delta:+.3f}, "
+              f"t({n - 1}) = {t:.2f}, p = {p:.3f}")
+        print("  (paired t on per-participant cell values; reported in [34] on trial-level")
+        print(f"   data: t(7) = {t_rep:.2f}, p = {p_rep:.3f}, d = {d_rep:.2f})")
+
+
 if __name__ == "__main__":
-    # === Experiment I: Group 1 baseline circadian ===
-    baseline = pd.read_csv(DATA_DIR / "coordination_baseline.csv")
-    TIMES = ["phase_0500", "phase_1200", "phase_1700", "phase_0000"]
-    print("Experiment I baseline H(phi) means (Group 1, n = 8):")
-    for col, label in zip(TIMES, ["05:00", "12:00", "17:00", "00:00"]):
-        m = baseline[col].mean()
-        sd = baseline[col].std(ddof=1)
-        print(f"  {label}: M = {m:.3f}, SD = {sd:.3f}")
+    analyse("heat", "Experiment II")
+    analyse("cold", "Experiment III")
 
-    # Paired contrast 05:00 vs 17:00
-    t, p = stats.ttest_rel(baseline["phase_0500"], baseline["phase_1700"])
-    print(f"\nPaired t-test 05:00 vs 17:00: t({len(baseline) - 1}) = {t:.2f}, p = {p:.3f}")
-
-    # === Experiment II: heat perturbation ===
-    heat = pd.read_csv(DATA_DIR / "coordination_heat.csv")
-    print("\n--- Experiment II (heat, n = 8) group means ---")
-    for col in ["normal_0500", "normal_1700", "heat_0500", "heat_1700"]:
-        print(f"  {col}: {heat[col].mean():+.3f}")
-
-    if HAS_STATSMODELS:
-        heat_long = build_anova_long(heat, "heat")
-        heat_anova = AnovaRM(heat_long, "Z", "subject", within=["phase", "cond"]).fit()
-        print("\nHeat ANOVA:")
-        print(heat_anova.anova_table)
-    else:
-        print("\n(statsmodels not installed; ANOVA as reported in the source publication [26],")
-        print(" computed on trial-level data:)")
-        print("  F(1,7) circadian = 8.234, p = 0.024, eta_p^2 = 0.54")
-        print("  F(1,7) perturb   = 1.301, p = 0.291, eta_p^2 = 0.16")
-        print("  F(1,7) interact  = 3.453, p = 0.068, eta_p^2 = 0.33")
-
-    # Simple effects at 17:00 under heat (Equation 11)
-    t_h17, p_h17 = stats.ttest_rel(heat["heat_1700"], heat["normal_1700"])
-    delta_h17 = heat["heat_1700"].mean() - heat["normal_1700"].mean()
-    print(f"\nHeat simple effect at 17:00: delta = {delta_h17:+.3f}, "
-          f"t({len(heat) - 1}) = {t_h17:.2f}, p = {p_h17:.3f}")
-    print("  (paired t on per-participant cell values; reported in [26] on trial-level")
-    print("   data: t(7) = 3.12, p = 0.017, d = 1.10)")
-
-    # === Experiment III: cold perturbation ===
-    cold = pd.read_csv(DATA_DIR / "coordination_cold.csv")
-    print("\n--- Experiment III (cold, n = 8) group means ---")
-    for col in ["normal_0500", "normal_1700", "cold_0500", "cold_1700"]:
-        print(f"  {col}: {cold[col].mean():+.3f}")
-
-    if HAS_STATSMODELS:
-        cold_long = build_anova_long(cold, "cold")
-        cold_anova = AnovaRM(cold_long, "Z", "subject", within=["phase", "cond"]).fit()
-        print("\nCold ANOVA:")
-        print(cold_anova.anova_table)
-    else:
-        print("\n(ANOVA as reported in the source publication [26], trial-level data:)")
-        print("  F(1,7) circadian = 9.123, p = 0.019, eta_p^2 = 0.57")
-        print("  F(1,7) perturb   = 1.211, p = 0.307, eta_p^2 = 0.15")
-        print("  F(1,7) interact  = 4.264, p = 0.043, eta_p^2 = 0.38")
-
-    t_c17, p_c17 = stats.ttest_rel(cold["cold_1700"], cold["normal_1700"])
-    delta_c17 = cold["cold_1700"].mean() - cold["normal_1700"].mean()
-    print(f"\nCold simple effect at 17:00: delta = {delta_c17:+.3f}, "
-          f"t({len(cold) - 1}) = {t_c17:.2f}, p = {p_c17:.3f}")
-    print("  (paired t on per-participant cell values; reported in [26] on trial-level")
-    print("   data: t(7) = 3.45, p = 0.011, d = 1.22)")
-
-    print("\nBoth perturbations suppress entropy at 17:00 (stable phase) and amplify")
-    print("at 05:00 (unstable phase), the bifurcation-precursor signature.")
+    print("\nBoth perturbations amplify entropy at 05:00 (unstable phase) and suppress it")
+    print("at 17:00 (stable phase), the direction that H2 predicts. With eight participants")
+    print("the two interactions do not reach significance.")
