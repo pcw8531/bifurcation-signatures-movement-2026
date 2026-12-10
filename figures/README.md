@@ -1,6 +1,6 @@
 # Figures
 
-The six main-text figures are provided with the manuscript. Each panel is drawn from the tables in `../data/` (Figures 2 to 4) or from the constants reported in Sections 3 and 4 of the manuscript (Figures 1, 5 and 6). Figure S1 of the supplementary material is a schematic of the data sources. The data table behind each panel is identified in `../data/README.md`, and the schematic and reconstructed elements are stated in the figure captions and in Appendix A of the manuscript.
+The six main-text figures are provided with the manuscript. Each panel is drawn from the tables in `../data/` (Figures 2 to 4 and Figure 6) or from the constants reported in the Methods and Results of the manuscript (Figures 1, 5 and 6). Fig A in S1 Text is a schematic of the data sources. The data table behind each panel is identified in `../data/README.md`, and the schematic and reconstructed elements are stated in the figure captions and in the paragraph Figure construction of the manuscript.
 
 ## Generated figure
 
