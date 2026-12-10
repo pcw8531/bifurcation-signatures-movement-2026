@@ -14,10 +14,11 @@ url: "https://github.com/pcw8531/bifurcation-signatures-movement-2026"
 abstract: >-
   Reproducibility package containing analysis pipelines and processed
   per-subject data tables for a systemic variance-modulation analysis of
-  bifurcation-precursor signatures across locomotion, perceptual expertise,
-  and elementary coordination. The package reproduces all numerical
-  results reported in Section 3 of the associated manuscript across four
-  independent published datasets.
+  bifurcation-precursor signatures across locomotion, elementary coordination,
+  and perceptual expertise. The package reproduces the numerical results
+  reported in the Results of the associated manuscript across four
+  independent published datasets, including the test of a damped
+  logistic-map model on the two locomotion datasets.
 keywords:
   - bifurcation theory
   - motor control
@@ -29,12 +30,12 @@ keywords:
   - dynamical systems
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
-version: "1.2.0"
-date-released: "2026-10-02"
+version: "2.0.0"
+date-released: "2026-12-10"
 doi: "10.5281/zenodo.22671403"
 preferred-citation:
   type: article
-  title: "Convergent bifurcation signatures in movement: a logistic-map model tested on open data from locomotion, perceptual expertise, and elementary coordination"
+  title: "Convergent bifurcation signatures in movement: a logistic-map model tested on open data from locomotion, elementary coordination, and perceptual expertise"
   authors:
     - given-names: Chulwook
       family-names: Park
